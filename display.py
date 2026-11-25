@@ -22,49 +22,6 @@ from machine import Pin, SPI
 import framebuf2
 import utime
 
-WF_PARTIAL_2IN13_V3= [
-    0x0,0x40,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0,
-    0x80,0x80,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0,
-    0x40,0x40,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0,
-    0x0,0x80,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0,
-    0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0,
-    0x14,0x0,0x0,0x0,0x0,0x0,0x0,
-    0x1,0x0,0x0,0x0,0x0,0x0,0x0,
-    0x1,0x0,0x0,0x0,0x0,0x0,0x0,
-    0x0,0x0,0x0,0x0,0x0,0x0,0x0,
-    0x0,0x0,0x0,0x0,0x0,0x0,0x0,
-    0x0,0x0,0x0,0x0,0x0,0x0,0x0,
-    0x0,0x0,0x0,0x0,0x0,0x0,0x0,
-    0x0,0x0,0x0,0x0,0x0,0x0,0x0,
-    0x0,0x0,0x0,0x0,0x0,0x0,0x0,
-    0x0,0x0,0x0,0x0,0x0,0x0,0x0,
-    0x0,0x0,0x0,0x0,0x0,0x0,0x0,
-    0x0,0x0,0x0,0x0,0x0,0x0,0x0,
-    0x22,0x22,0x22,0x22,0x22,0x22,0x0,0x0,0x0,
-    0x22,0x17,0x41,0x00,0x32,0x36,
-]
-
-WS_20_30_2IN13_V3 = [
-    0x80,0x4A,0x40,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0,
-    0x40,0x4A,0x80,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0,
-    0x80,0x4A,0x40,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0,
-    0x40,0x4A,0x80,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0,
-    0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0,
-    0xF,0x0,0x0,0x0,0x0,0x0,0x0,
-    0xF,0x0,0x0,0xF,0x0,0x0,0x2,
-    0xF,0x0,0x0,0x0,0x0,0x0,0x0,
-    0x1,0x0,0x0,0x0,0x0,0x0,0x0,
-    0x0,0x0,0x0,0x0,0x0,0x0,0x0,
-    0x0,0x0,0x0,0x0,0x0,0x0,0x0,
-    0x0,0x0,0x0,0x0,0x0,0x0,0x0,
-    0x0,0x0,0x0,0x0,0x0,0x0,0x0,
-    0x0,0x0,0x0,0x0,0x0,0x0,0x0,
-    0x0,0x0,0x0,0x0,0x0,0x0,0x0,
-    0x0,0x0,0x0,0x0,0x0,0x0,0x0,
-    0x0,0x0,0x0,0x0,0x0,0x0,0x0,
-    0x22,0x22,0x22,0x22,0x22,0x22,0x0,0x0,0x0,
-    0x22,0x17,0x41,0x0,0x32,0x36
-]
 
 EPD_WIDTH       = 122
 EPD_HEIGHT      = 250
@@ -74,7 +31,7 @@ DC_PIN          = 8
 CS_PIN          = 9
 BUSY_PIN        = 13
 
-class EPD_2in13_V3(framebuf2.FrameBuffer):
+class EPD_2in13_V4(framebuf2.FrameBuffer):
     def __init__(self, landscape=False):
         self.landscape = landscape
         self.reset_pin = Pin(RST_PIN, Pin.OUT)
@@ -87,18 +44,15 @@ class EPD_2in13_V3(framebuf2.FrameBuffer):
             self.width = (EPD_WIDTH // 8) * 8 + 8
         self.height = EPD_HEIGHT
 
-        self.partial_lut = WF_PARTIAL_2IN13_V3
-        self.full_lut = WS_20_30_2IN13_V3
-
         self.spi = SPI(1)
         self.spi.init(baudrate=4000_000)
         self.dc_pin = Pin(DC_PIN, Pin.OUT)
 
         self.buffer = bytearray(self.height * self.width // 8)
-        if landscape:
+        if self.landscape:
             super().__init__(self.buffer, self.height, self.width, framebuf2.MONO_VLSB)
         else:
-            super().__init__(self.buffer, self.width, self.height, framebuf2.MONO_HLSB)
+            super().__init__(self.buffer, self.height, self.width, framebuf2.MONO_HLSB)
         self.init()
 
     '''
@@ -192,7 +146,17 @@ class EPD_2in13_V3(framebuf2.FrameBuffer):
     '''
     def TurnOnDisplay(self):
         self.send_command(0x22)  # Display Update Control
-        self.send_data(0xC7)
+        self.send_data(0xf7)
+        self.send_command(0x20)  #  Activate Display Update Sequence
+        self.ReadBusy()
+
+    '''
+    function : Turn On Display Fast
+    parameter:
+    '''
+    def TurnOnDisplay_Fast(self):
+        self.send_command(0x22)  # Display Update Control
+        self.send_data(0xC7)     # fast:0x0c, quality:0x0f, 0xcf
         self.send_command(0x20)  #  Activate Display Update Sequence
         self.ReadBusy()
 
@@ -202,37 +166,9 @@ class EPD_2in13_V3(framebuf2.FrameBuffer):
     '''
     def TurnOnDisplayPart(self):
         self.send_command(0x22)  # Display Update Control
-        self.send_data(0x0F)     # fast:0x0c, quality:0x0f, 0xcf
+        self.send_data(0xff)     # fast:0x0c, quality:0x0f, 0xcf
         self.send_command(0x20)  # Activate Display Update Sequence
         self.ReadBusy()
-
-    '''
-    function : Set lut
-    parameter:
-        lut : lut data
-    '''
-    def LUT(self, lut):
-        self.send_command(0x32)
-        self.send_data1(lut[0:153])
-        self.ReadBusy()
-
-    '''
-    function : Send lut data and configuration
-    parameter:
-        lut : lut data
-    '''
-    def LUT_by_host(self, lut):
-        self.LUT(lut)             # lut
-        self.send_command(0x3F)
-        self.send_data(lut[153])
-        self.send_command(0x03)   # gate voltage
-        self.send_data(lut[154])
-        self.send_command(0x04)   # source voltage
-        self.send_data(lut[155])  # VSH
-        self.send_data(lut[156])  # VSH2
-        self.send_data(lut[157])  # VSL
-        self.send_command(0x2C)   # VCOM
-        self.send_data(lut[158])
 
     '''
     function : Setting the display window
@@ -298,11 +234,47 @@ class EPD_2in13_V3(framebuf2.FrameBuffer):
         self.send_data(0x00)
         self.send_data(0x80)
 
-        self.send_command(0x18) # Use built-in temperature sensor
+        self.send_command(0x18) # Read built-in temperature sensor
         self.send_data(0x80)
 
         self.ReadBusy()
-        self.LUT_by_host(self.full_lut)
+
+    '''
+    function : Initialize the e-Paper fast register
+    parameter:
+    '''
+    def init_fast(self):
+        print('init_fast')
+        self.reset()
+        self.delay_ms(100)
+
+        self.send_command(0x12)  #SWRESET
+        self.ReadBusy()
+
+        self.send_command(0x18) # Read built-in temperature sensor
+        self.send_command(0x80)
+
+        self.send_command(0x11) # data entry mode
+        self.send_data(0x07 if self.landscape else 0x03)
+
+        self.SetWindow(0, 0, self.width-1, self.height-1)
+        self.SetCursor(0, 0)
+
+        self.send_command(0x22) # Load temperature value
+        self.send_data(0xB1)
+        self.send_command(0x20)
+        self.ReadBusy()
+
+        self.send_command(0x1A) # Write to temperature register
+        self.send_data(0x64)
+        self.send_data(0x00)
+
+        self.send_command(0x22) # Load temperature value
+        self.send_data(0x91)
+        self.send_command(0x20)
+        self.ReadBusy()
+
+        return 0
 
     '''
     function : Clear screen
@@ -331,6 +303,16 @@ class EPD_2in13_V3(framebuf2.FrameBuffer):
 
         self.TurnOnDisplay()
 
+    def display_fast(self, image):
+        self.send_command(0x24)
+        if self.landscape:
+            for j in range(int(self.width / 8) - 1, -1, -1):
+                for i in range(0, self.height):
+                    self.send_data(image[i + j * self.height])
+        else:
+            self.send_data2(image)
+        self.TurnOnDisplay_Fast()
+
     '''
     function : Refresh a base image
     parameter:
@@ -338,10 +320,20 @@ class EPD_2in13_V3(framebuf2.FrameBuffer):
     '''
     def Display_Base(self, image):
         self.send_command(0x24)
-        self.send_data1(image)
+        if self.landscape:
+            for j in range(int(self.width / 8) - 1, -1, -1):
+                for i in range(0, self.height):
+                    self.send_data(image[i + j * self.height])
+        else:
+            self.send_data1(image)
 
         self.send_command(0x26)
-        self.send_data1(image)
+        if self.landscape:
+            for j in range(int(self.width / 8) - 1, -1, -1):
+                for i in range(0, self.height):
+                    self.send_data(image[i + j * self.height])
+        else:
+            self.send_data1(image)
 
         self.TurnOnDisplay()
 
@@ -350,40 +342,30 @@ class EPD_2in13_V3(framebuf2.FrameBuffer):
     parameter:
         image : Image data
     '''
-    def display_Partial(self, image):
-        self.digital_write(self.reset_pin, 0)
-        self.delay_ms(1)
-        self.digital_write(self.reset_pin, 1)
+    def displayPartial(self, image):
+        self.reset()
 
-        self.LUT_by_host(self.partial_lut)
-
-        self.send_command(0x37)
-        self.send_data(0x00)
-        self.send_data(0x00)
-        self.send_data(0x00)
-        self.send_data(0x00)
-        self.send_data(0x00)
-        self.send_data(0x40)
-        self.send_data(0x00)
-        self.send_data(0x00)
-        self.send_data(0x00)
-        self.send_data(0x00)
-        self.send_data(0x00)
-
-        self.send_command(0x3C)
+        self.send_command(0x3C) # BorderWavefrom
         self.send_data(0x80)
 
-        self.send_command(0x22)
-        self.send_data(0xC0)
-        self.send_command(0x20)
-        self.ReadBusy()
+        self.send_command(0x01) # Driver output control
+        self.send_data(0xF9)
+        self.send_data(0x00)
+        self.send_data(0x00)
 
-        self.SetWindows(0,0,self.width-1,self.height-1)
-        self.SetCursor(0,0)
+        self.send_command(0x11) # data entry mode
+        self.send_data(0x07 if self.landscape else 0x03)
 
-        self.send_command(0x24)
-        self.send_data1(image)
+        self.SetWindows(0, 0, self.width-1, self.height-1)
+        self.SetCursor(0, 0)
 
+        self.send_command(0x24) # WRITE_RAM
+        if self.landscape:
+            for j in range(int(self.width / 8) - 1, -1, -1):
+                for i in range(0, self.height):
+                    self.send_data(image[i + j * self.height])
+        else:
+            self.send_data1(image)
         self.TurnOnDisplayPart()
 
     '''

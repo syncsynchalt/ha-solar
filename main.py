@@ -5,11 +5,11 @@ import requests
 import random
 import images
 import secrets
-from display import EPD_2in13_V3
+from display import EPD_2in13_V4
 
 
 ### globals ###
-epd = EPD_2in13_V3(landscape=True)
+epd = EPD_2in13_V4(landscape=True)
 wlan = network.WLAN(network.STA_IF)
 
 
@@ -38,11 +38,11 @@ def connect() -> str:
     while not wlan.isconnected():
         utime.sleep(1)
     try:
-        print('Trying HTTP request')
-        requests.get('http://crafty.local:8080/alive.txt', timeout=0.5)
+        url = 'http://crafty.local:8080/alive.txt'
+        print('Trying HTTP request to %s' % url)
+        requests.get(url, timeout=0.5)
         ip = wlan.ifconfig()[0]
     except Exception as e:
-        display_line('Err: %s' % str(e))
         return None
 
     display_line(ip)
