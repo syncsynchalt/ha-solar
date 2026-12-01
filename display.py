@@ -40,7 +40,7 @@ class EPD_2in13_V4(framebuf2.FrameBuffer):
         self.cs_pin = Pin(CS_PIN, Pin.OUT)
         if EPD_WIDTH % 8 == 0:
             self.width = EPD_WIDTH
-        else :
+        else:
             self.width = (EPD_WIDTH // 8) * 8 + 8
         self.height = EPD_HEIGHT
 
@@ -376,3 +376,26 @@ class EPD_2in13_V4(framebuf2.FrameBuffer):
         self.send_command(0x10) #enter deep sleep
         self.send_data(0x01)
         self.delay_ms(100)
+
+
+    '''
+    Flip the display 180deg
+    '''
+    def flip(self):
+        l = len(self.buffer)
+
+        # reverse the array values
+        for i in range(0, l//2):
+            t = self.buffer[i]
+            self.buffer[i] = self.buffer[l-i-1]
+            self.buffer[l-i-1] = t
+
+        # reverse each byte's bits
+        for i in range(0, l):
+            self.buffer[i] = int(''.join(reversed('{:08b}'.format(self.buffer[i]))), 2)
+
+        # handcrafted by eye
+        if self.landscape:
+            self.scroll(0, 3)
+        else:
+            self.scroll(3, 0)

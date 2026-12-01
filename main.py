@@ -18,11 +18,16 @@ def draw_image(imgdata: list[int], x, y, w, h):
     epd.blit(fb, x, y)
 
 
+def show_display():
+    epd.flip()
+    epd.display(epd.buffer)
+
+
 def display_line(text: str, size: int = 3):
     print('Display: %s' % text)
     epd.fill(0xff)
     epd.large_text(text, 20, 20, size, 0x00)
-    epd.display(epd.buffer)
+    show_display()
 
 
 def connect() -> str:
@@ -86,7 +91,7 @@ def show_power(power: int):
         left = left_margin
         draw_image(images.watts, left + 3, top, images.watts_w, images.watts_h)
 
-        epd.display(epd.buffer)
+        show_display()
     except Exception as e:
         print("Exception", e)
         display_line("Err: %s" % str(e))
@@ -96,7 +101,7 @@ def show_night():
     epd.fill(0xff)
     left = 0 + random.randint(0, 153)
     draw_image(images.moon, left, 18, images.moon_w, images.moon_h)
-    epd.display(epd.buffer)
+    show_display()
 
 
 if __name__=='__main__':
