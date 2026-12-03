@@ -23,10 +23,16 @@ def show_display():
     epd.display(epd.buffer)
 
 
-def display_line(text: str, size: int = 3):
+def display_line(text: str):
     print('Display: %s' % text)
+
+    xoff = 10
+    yoff = 20
+    size = (epd.width - 2*xoff)//8
+    size = 1 if size < 1 else 4 if size > 4 else size
+
     epd.fill(0xff)
-    epd.large_text(text, 10, 20, size, 0x00)
+    epd.large_text(text, xoff, yoff, size, 0x00)
     show_display()
 
 
@@ -58,7 +64,7 @@ def connect() -> str:
     while not wlan.isconnected():
         if wlan.status() != last_status:
             last_status = wlan.status()
-            display_line("Wifi: %s" % wifi_status(wlan.status()), 2)
+            display_line("Wifi: %s" % wifi_status(wlan.status()))
         if last_activation < utime.time() - 60:
             wlan.active(False)
             wlan.active(True)
