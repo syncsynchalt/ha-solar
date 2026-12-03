@@ -26,13 +26,16 @@ def show_display():
 def display_line(text: str):
     print('Display: %s' % text)
 
-    xoff = 10
+    xoff = 5
     yoff = 20
-    size = (epd.width - 2*xoff)//8
-    size = 1 if size < 1 else 4 if size > 4 else size
+    size = 3
+    twid = 10  # (250px - 10px) / size*8
 
     epd.fill(0xff)
-    epd.large_text(text, xoff, yoff, size, 0x00)
+    while text:
+        epd.large_text(text[0:twid], xoff, yoff, size, 0x00)
+        text = text[twid:]
+        yoff += (size * 8)
     show_display()
 
 
