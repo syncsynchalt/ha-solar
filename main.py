@@ -26,8 +26,25 @@ def show_display():
 def display_line(text: str, size: int = 3):
     print('Display: %s' % text)
     epd.fill(0xff)
-    epd.large_text(text, 20, 20, size, 0x00)
+    epd.large_text(text, 10, 20, size, 0x00)
     show_display()
+
+
+def wifi_status(s: int) -> str:
+    ''' Human-readable wifi status '''
+    if s == network.STAT_IDLE:
+        return "idle"
+    if s == network.STAT_CONNECTING:
+        return "connecting"
+    if s == network.STAT_WRONG_PASSWORD:
+        return "badpass"
+    if s == network.STAT_NO_AP_FOUND:
+        return "no ap"
+    if s == network.CONNECT_FAIL:
+        return "connfail"
+    if s == network.GOT_IP:
+        return "success"
+    return str(s)
 
 
 def connect() -> str:
@@ -36,20 +53,27 @@ def connect() -> str:
     if wlan.isconnected():
         return wlan.ifconfig()[0]
 
-    display_line("Wifi...")
-
-    wlan.active(True)
-    wlan.connect(ssid, password)
+    last_activation = 0
+    last_status = None
     while not wlan.isconnected():
+        if wlan.status() != last_status:
+            last_status = wlan.status()
+            display_line("Wifi: %s" % wifi_status(wlan.status()), 2)
+        if last_activation < utime.time() - 60:
+            wlan.active(False)
+            wlan.active(True)
+            wlan.connect(ssid, password)
+            last_activation = utime.time()
         utime.sleep(1)
+
     try:
         url = 'http://crafty.local:8080/alive.txt'
         print('Trying HTTP request to %s' % url)
         requests.get(url, timeout=0.5)
-        ip = wlan.ifconfig()[0]
     except Exception as e:
-        return None
+        pass
 
+    ip = wlan.ifconfig()[0]
     display_line(ip)
     return ip
 
