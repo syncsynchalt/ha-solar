@@ -6,6 +6,8 @@ import random
 import images
 import secrets
 from display import EPD_2in13_V4
+from network import STAT_IDLE, STAT_CONNECTING, STAT_WRONG_PASSWORD, \
+                    STAT_NO_AP_FOUND, STAT_CONNECT_FAIL, STAT_GOT_IP
 
 
 ### globals ###
@@ -41,17 +43,17 @@ def display_line(text: str):
 
 def wifi_status(s: int) -> str:
     ''' Human-readable wifi status '''
-    if s == network.STAT_IDLE:
+    if s == STAT_IDLE:
         return "idle"
-    if s == network.STAT_CONNECTING:
+    if s == STAT_CONNECTING:
         return "connecting"
-    if s == network.STAT_WRONG_PASSWORD:
+    if s == STAT_WRONG_PASSWORD:
         return "badpass"
-    if s == network.STAT_NO_AP_FOUND:
+    if s == STAT_NO_AP_FOUND:
         return "no ap"
-    if s == network.STAT_CONNECT_FAIL:
+    if s == STAT_CONNECT_FAIL:
         return "connfail"
-    if s == network.STAT_GOT_IP:
+    if s == STAT_GOT_IP:
         return "success"
     return str(s)
 
