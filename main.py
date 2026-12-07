@@ -49,9 +49,9 @@ def wifi_status(s: int) -> str:
         return "badpass"
     if s == network.STAT_NO_AP_FOUND:
         return "no ap"
-    if s == network.CONNECT_FAIL:
+    if s == network.STAT_CONNECT_FAIL:
         return "connfail"
-    if s == network.GOT_IP:
+    if s == network.STAT_GOT_IP:
         return "success"
     return str(s)
 
