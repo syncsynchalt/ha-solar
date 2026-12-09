@@ -1,4 +1,5 @@
 import framebuf
+import machine
 import utime
 import network
 import requests
@@ -72,6 +73,7 @@ def connect() -> str:
             display_line("Wifi: %s" % wifi_status(wlan.status()))
         if last_activation < utime.time() - 60:
             wlan.active(False)
+            utime.sleep(1)
             wlan.active(True)
             wlan.connect(ssid, password)
             last_activation = utime.time()
@@ -144,31 +146,33 @@ if __name__=='__main__':
     epd.init()
     display_line("Init")
     night_display = False
+    err_count = 0
 
     while True:
         try:
+            if not night_display:
+                epd.init()
             connect()
             if sun_above_horizon():
                 if night_display:
                     epd.init()
                     night_display = False
                 power = int(get_solar_power())
-                if power is None:
-                    continue
-
                 show_power(power)
 
-                epd.sleep()
-                epd.delay_ms(300 * 1000)
-                epd.init()
             else:
                 if not night_display:
                     night_display = True
                     show_night()
-                    epd.sleep()
-                epd.delay_ms(300 * 1000)
+
+            err_count = 0
 
         except Exception as e:
             print("Exception", e)
-            epd.init()
             display_line("Err: %s" % str(e))
+            err_count += 1
+            if err_count > 10:
+                machine.reset()
+
+        epd.sleep()
+        utime.sleep(300)
