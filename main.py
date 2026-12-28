@@ -143,6 +143,7 @@ def show_night():
 
 if __name__=='__main__':
 
+    network.hostname('solar-display')
     epd.init()
     display_line("Init")
     night_display = False
